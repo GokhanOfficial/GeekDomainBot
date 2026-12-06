@@ -1,0 +1,39 @@
+services:
+  bot:
+    build: .
+    image: geekdomainbot:local
+    container_name: geekdomainbot
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      RUST_LOG: info
+      SQLITE_TMPDIR: /tmp
+    volumes:
+      - geekdomainbot_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 0.50
+    pids_limit: 64
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/geekdomainbot", "healthcheck"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  geekdomainbot_data:
